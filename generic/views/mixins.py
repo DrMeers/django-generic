@@ -152,7 +152,7 @@ class View(django.views.generic.View):
 #         """
 #         if self.success_url:
 #             # Forcing possible reverse_lazy evaluation
-#             url = force_text(self.success_url)
+#             url = force_str(self.success_url)
 #         else:
 #             raise ImproperlyConfigured(
 #                 "No URL to redirect to. Provide a success_url.")

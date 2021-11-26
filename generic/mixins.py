@@ -1,5 +1,5 @@
 from django.db import models
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 
 class Inheritable(object):
     def get_leaf_object(self):
@@ -17,7 +17,7 @@ class Inheritable(object):
         # Display the unicode representation of the leaf model instance
         leaf = self.get_leaf_object()
         if leaf.__class__ != self.__class__:
-            return "%s: %s" % (leaf._meta.verbose_name, force_text(leaf))
+            return "%s: %s" % (leaf._meta.verbose_name, force_str(leaf))
         # Simulate what Django does in Model.__str__, so that when no
         # __str__ method is defined on the model, this mixin doesn't
         # affect the unicode representation

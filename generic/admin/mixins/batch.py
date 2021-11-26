@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.db import models
 from django.template.response import TemplateResponse
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 from django.utils.translation import ungettext_lazy, gettext_lazy as _
 from copy import copy
 
@@ -168,7 +168,7 @@ class BatchUpdateAdmin(admin.ModelAdmin):
                 ) % {
                     'field_list': ', '.join(
                         [
-                            force_text(
+                            force_str(
                                 self.model._meta.get_field(name).verbose_name
                             )
                             for name in form.fields_to_update
