@@ -4,7 +4,7 @@ import django
 from django import http
 from django.contrib import admin
 from django.template import defaultfilters
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 class CSVExportAdmin(admin.ModelAdmin):
     def _get_url_name(self, view_name, include_namespace=True):

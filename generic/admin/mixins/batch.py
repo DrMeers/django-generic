@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.db import models
 from django.template.response import TemplateResponse
 from django.utils.encoding import force_text
-from django.utils.translation import ungettext_lazy, ugettext_lazy as _
+from django.utils.translation import ungettext_lazy, gettext_lazy as _
 from copy import copy
 
 M2M_REMOVE_PREFIX = 'm2m_remove_'

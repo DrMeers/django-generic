@@ -9,7 +9,7 @@ try:
 except ImportError:
     from django.db.models.loading import get_model, get_models
 from django.apps import apps
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 from django.conf.urls import url
 
