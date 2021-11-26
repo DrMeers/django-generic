@@ -6,12 +6,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ObjectDoesNotExist
 from django.shortcuts import render, redirect
 
-try:
-    # Prevent deprecation warnings on Django >= 1.4
-    from django.conf.urls import url
-except ImportError:
-    # For compatibility with Django <= 1.3
-    from django.conf.urls.defaults import url
+from django.urls import re_path
 
 
 def server_error(request, template_name='500.html'):
@@ -41,7 +36,7 @@ def relative_view_on_site(request, content_type_id, object_id):
     set up. To use, add the following entry in the URLconf _above_ the admin URL
     declaration (or use `relative_view_on_site_urls`):
 
-    url(r'^admin/r/(?P<content_type_id>\d+)/(?P<object_id>.+)/$',
+    re_path(r'^admin/r/(?P<content_type_id>\d+)/(?P<object_id>.+)/$',
         'generic.views.relative_view_on_site'),
 
     The code is almost entirely copied from the shortcut() view in
@@ -59,7 +54,7 @@ def relative_view_on_site(request, content_type_id, object_id):
     except AttributeError:
         raise http.Http404("%s objects don't have get_absolute_url() methods" % content_type.name)
 
-relative_view_on_site_urls = url(
+relative_view_on_site_urls = re_path(
     r'^admin/r/(?P<content_type_id>\d+)/(?P<object_id>.+)/$',
     relative_view_on_site,
 )
