@@ -11,7 +11,7 @@ except ImportError:
 from django.apps import apps
 from django.utils.translation import gettext_lazy as _
 
-from django.conf.urls import url
+from django.urls import re_path
 
 from ...utils.inheritance import get_subclasses
 
@@ -148,7 +148,7 @@ class PolymorphicAdmin(admin.ModelAdmin):
         for subclass in get_subclasses(self.model):
             info = subclass._meta.app_label, subclass._meta.model_name
             urls += [
-                url(r'^(.+)/$',
+                re_path(r'^(.+)/$',
                     lambda *a, **k: None, # This never gets called
                     name='%s_%s_change' % info),
             ]

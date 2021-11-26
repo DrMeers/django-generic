@@ -1,6 +1,6 @@
 from django import http
 from django.contrib import admin
-from django.conf.urls import url
+from django.urls import re_path
 from django.shortcuts import get_object_or_404, redirect
 
 from ...models.delible import Delible
@@ -35,7 +35,7 @@ class DelibleAdmin(admin.ModelAdmin):
         urls = super(DelibleAdmin, self).get_urls()
         if issubclass(self.model, Delible):
             urls = [
-                url(
+                re_path(
                     r'^(?P<pk>.+)/undelete/$',
                     self.admin_site.admin_view(self.undelete),
                     name='%s_%s_undelete' % (

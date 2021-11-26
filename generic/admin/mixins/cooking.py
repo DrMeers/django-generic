@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured
-from django.urls import reverse
+from django.urls import reverse, re_path
 from django.utils.encoding import force_str
 
 from ..widgets import (
@@ -16,8 +16,6 @@ from ..widgets import (
     StackedInlineForeignKeyCookedIdWidget,
     StackedInlineManyToManyCookedIdWidget,
 )
-
-from django.conf.urls import url
 
 try:
     import json
@@ -122,7 +120,7 @@ class CookedIdAdmin(BaseCookedIdAdmin, admin.ModelAdmin):
     def get_urls(self):
 
         urlpatterns = [
-            url(r'^cook-ids/(?P<field_name>\w+)/(?P<raw_ids>[\d,]+)/$',
+            re_path(r'^cook-ids/(?P<field_name>\w+)/(?P<raw_ids>[\d,]+)/$',
                 self.admin_site.admin_view(self.cook_ids)
             )
         ]
@@ -134,7 +132,7 @@ class CookedIdAdmin(BaseCookedIdAdmin, admin.ModelAdmin):
                 if inline.cooked_id_fields:
                     content_type = ContentType.objects.get_for_model(inline.model)
                     urlpatterns += [
-                        url(r'^cook-ids-inline/(?P<model_name>'+content_type.model+')/(?P<field_name>\w+)/(?P<raw_ids>[\d,]+)/$',
+                        re_path(r'^cook-ids-inline/(?P<model_name>'+content_type.model+')/(?P<field_name>\w+)/(?P<raw_ids>[\d,]+)/$',
                             self.admin_site.admin_view(self.cook_ids_inline)
                         )
                     ]

@@ -1,6 +1,6 @@
 from django import forms
 from django import http
-from django.conf.urls import url
+from django.urls import re_path
 from django.contrib import admin
 from django.contrib.admin import helpers
 from django.core.exceptions import ValidationError
@@ -201,7 +201,7 @@ class BatchUpdateAdmin(admin.ModelAdmin):
 
     def get_urls(self):
         return [
-            url(r'^batch-update/$',
+            re_path(r'^batch-update/$',
                 self.admin_site.admin_view(self.batch_update_view),
                 name=self._get_url_name(
                     'batchupdate', include_namespace=False),
