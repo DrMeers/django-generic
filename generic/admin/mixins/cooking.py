@@ -1,4 +1,4 @@
-import django
+import json
 
 from django import http
 from django.conf import settings
@@ -16,11 +16,6 @@ from ..widgets import (
     StackedInlineForeignKeyCookedIdWidget,
     StackedInlineManyToManyCookedIdWidget,
 )
-
-try:
-    import json
-except ImportError:
-    from django.utils import simplejson as json
 
 class BaseCookedIdAdmin:
     """
@@ -66,7 +61,7 @@ class BaseCookedIdAdmin:
             else:
                 raise http.Http404
         target_model_admin = self.admin_site._registry.get(
-            self.model._meta.get_field(field_name).rel.to)
+            self.model._meta.get_field(field_name).remote_field.model)
         response_data = {}
         if (
                 target_model_admin and
@@ -78,16 +73,13 @@ class BaseCookedIdAdmin:
         else:
             pass # graceful-ish.
 
-        content_type_kwarg = (
-            'content_type' if django.VERSION >= (1,7) else 'mimetype'
-        )
         return http.HttpResponse(
             json.dumps(response_data),
-            **{content_type_kwarg: 'application/json'}
+            content_type='application/json'
         )
 
     def assert_cooked_target_admin(self, db_field):
-        if db_field.rel.to in self.admin_site._registry:
+        if db_field.remote_field.model in self.admin_site._registry:
             return True
         else:
             if settings.DEBUG:
@@ -96,7 +88,7 @@ class BaseCookedIdAdmin:
                     "is not registed in the same admin site." % (
                         self.__class__.__name__,
                         db_field.name,
-                        db_field.rel.to,
+                        db_field.remote_field.model,
                     )
                 )
             else:
@@ -146,7 +138,7 @@ class CookedIdAdmin(BaseCookedIdAdmin, admin.ModelAdmin):
         if db_field.name in self.cooked_id_fields:
             if self.assert_cooked_target_admin(db_field):
                 kwargs['widget'] = ManyToManyCookedIdWidget(
-                    db_field.rel, self.admin_site)
+                    db_field.remote_field, self.admin_site)
         return super(CookedIdAdmin, self).formfield_for_manytomany(
             db_field, request=request, **kwargs)
 
@@ -154,7 +146,7 @@ class CookedIdAdmin(BaseCookedIdAdmin, admin.ModelAdmin):
         if db_field.name in self.cooked_id_fields:
             if self.assert_cooked_target_admin(db_field):
                 kwargs['widget'] = ForeignKeyCookedIdWidget(
-                    db_field.rel, self.admin_site)
+                    db_field.remote_field, self.admin_site)
         return super(CookedIdAdmin, self).formfield_for_foreignkey(
             db_field, request=request, **kwargs)
 
@@ -168,7 +160,7 @@ class TabularInlineCookedIdAdmin(BaseCookedIdAdmin, admin.TabularInline):
         if db_field.name in self.cooked_id_fields:
             if self.assert_cooked_target_admin(db_field):
                 kwargs['widget'] = TabularInlineManyToManyCookedIdWidget(
-                    db_field.rel, self.admin_site, {
+                    db_field.remote_field, self.admin_site, {
                         'data-model': content_type.model,
                         'data-field': db_field.name,
                     })
@@ -180,7 +172,7 @@ class TabularInlineCookedIdAdmin(BaseCookedIdAdmin, admin.TabularInline):
         if db_field.name in self.cooked_id_fields:
             if self.assert_cooked_target_admin(db_field):
                 kwargs['widget'] = TabularInlineForeignKeyCookedIdWidget(
-                    db_field.rel, self.admin_site, {
+                    db_field.remote_field, self.admin_site, {
                         'data-model': content_type.model,
                         'data-field': db_field.name,
                     })
@@ -197,7 +189,7 @@ class StackedInlineCookedIdAdmin(BaseCookedIdAdmin, admin.StackedInline):
         if db_field.name in self.cooked_id_fields:
             if self.assert_cooked_target_admin(db_field):
                 kwargs['widget'] = StackedInlineManyToManyCookedIdWidget(
-                    db_field.rel, self.admin_site, {
+                    db_field.remote_field, self.admin_site, {
                         'data-model': content_type.model,
                         'data-field': db_field.name,
                     })
@@ -209,7 +201,7 @@ class StackedInlineCookedIdAdmin(BaseCookedIdAdmin, admin.StackedInline):
         if db_field.name in self.cooked_id_fields:
             if self.assert_cooked_target_admin(db_field):
                 kwargs['widget'] = StackedInlineForeignKeyCookedIdWidget(
-                    db_field.rel, self.admin_site, {
+                    db_field.remote_field, self.admin_site, {
                         'data-model': content_type.model,
                         'data-field': db_field.name,
                     })
